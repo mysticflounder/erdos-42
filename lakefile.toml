@@ -1,0 +1,25 @@
+name = "erdos42"
+version = "0.1.0"
+keywords = ["math", "number-theory", "additive-combinatorics", "sidon-sets", "erdos-problems"]
+defaultTargets = ["Erdos42"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "Erdos42"
+
+# Comparator gate: comparator/Headline/. It is not in defaultTargets. Build it with
+#   lake build Headline
+# Headline.Challenge imports Mathlib only and states the headline theorem with `sorry`;
+# Headline.Solution imports the project and proves the same statement.
+[[lean_lib]]
+name = "Headline"
+srcDir = "comparator"
+roots = ["Headline.Challenge", "Headline.Solution"]
