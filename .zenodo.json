@@ -1,0 +1,25 @@
+{
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "title": "A quantitative form of Erdős Problem 42: Sidon sets with disjoint differences",
+  "creators": [
+    {
+      "name": "McKenna, Adam"
+    }
+  ],
+  "description": "Erdős Problem 42 asks whether, for every fixed M and all large N, every Sidon set A in {1, ..., N} admits a Sidon set B in {1, ..., N} of size M with (A-A) ∩ (B-B) = {0}. A positive answer was obtained in April 2026 by compactness arguments. We prove that for all large N and every nonempty Sidon set A there is such a set B with |B| ≥ c log N / log log N, where c > 0 is an absolute constant. Consequently it is enough that N ≥ exp(C M log 2M). A second consequence concerns the first question of Erdős Problem 43: the excess in question there, which was already known to be unbounded, is at least of order (log N / log log N)^2. The main theorem is formalized in Lean 4; the two consequences are not. The work was written by AI agents and has had no human review.\n\nThe paper is the file paper/erdos-42.pdf in this record; its LaTeX source is paper/erdos-42.tex.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": [
+    "Erdős problems",
+    "Sidon sets",
+    "difference sets",
+    "additive combinatorics",
+    "Cauchy-Davenport theorem",
+    "Lean 4",
+    "formal verification"
+  ],
+  "version": "1.0.0",
+  "publication_date": "2026-12-29"
+}

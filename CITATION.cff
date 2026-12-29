@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "A quantitative form of Erdős Problem 42: Sidon sets with disjoint differences"
+abstract: >-
+  Erdős Problem 42 asks whether, for every fixed M and all large N, every Sidon set A in
+  {1, ..., N} admits a Sidon set B in {1, ..., N} of size M with (A-A) ∩ (B-B) = {0}. A positive
+  answer was obtained in April 2026 by compactness arguments. We prove that for all large N and
+  every nonempty Sidon set A there is such a set B with |B| ≥ c log N / log log N, where c > 0 is
+  an absolute constant. Consequently it is enough that N ≥ exp(C M log 2M), and the excess in the
+  first question of Erdős Problem 43, already known to be unbounded, is at least of order
+  (log N / log log N)^2. The main theorem is formalized in Lean 4; the two consequences are not.
+authors:
+  - family-names: McKenna
+    given-names: Adam
+repository-code: "https://github.com/mysticflounder/erdos-42"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - "Erdős problems"
+  - "Sidon sets"
+  - "difference sets"
+  - "additive combinatorics"
+  - "Lean 4"
+  - "mathlib"
+  - "formal verification"
+version: "1.0.0"
+date-released: "2026-12-29"

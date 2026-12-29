@@ -22,8 +22,9 @@ To know what is claimed, read `Challenge.lean`; nothing else in the repository h
 that. Both files use the namespace `Headline` because the comparator looks up each theorem under the
 same full name in both modules.
 
-The gate covers the main theorem. It does not cover the threshold `N₀(M)` or the consequence for
-problem #43, which are proved only in [`../proof.md`](../proof.md).
+The gate covers the main theorem (Theorem 1.1 of the paper). It does not cover the threshold
+`N₀(M)` or the consequence for problem #43 (Corollaries 1.2 and 1.3), which are proved only in
+[the paper](../paper/erdos-42.pdf).
 
 ## Quick check
 
@@ -54,12 +55,13 @@ git clone https://github.com/leanprover/comparator "$TOOLS/cmp"
 ( cd "$TOOLS/cmp"
   git checkout 865edc14486c3388e9225daa971da8e157488c3e
   echo 'leanprover/lean4:v4.37.0' > lean-toolchain
+  # This first build fetches lean4export and then fails in Export/Parse.lean. That is expected.
   lake build
   # Patch lean4export (see below), then build again.
   perl -pi -e 's/\QJson.Parser.anyCore.run line\E/Json.parse line/' \
     .lake/packages/lean4export/Export/Parse.lean
   grep -F 'Json.parse line' .lake/packages/lean4export/Export/Parse.lean
-  lake build && lake build lean4export )
+  lake build comparator lean4export )
 
 git clone https://github.com/ammkrn/nanoda_lib "$TOOLS/nanoda"
 ( cd "$TOOLS/nanoda"

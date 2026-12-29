@@ -1,0 +1,599 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{alltt}
+\usepackage{booktabs,tabularx,xcolor,array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\defect}{\operatorname{def}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\allowdisplaybreaks[2]
+\emergencystretch=1.4em
+\title{A quantitative form of Erd\H{o}s Problem 42:\\ Sidon sets with disjoint differences}
+\author{Adam McKenna\thanks{\texttt{adam@flounder.net}}}
+\date{December 29, 2026 (version 1.0.0)}
+\hypersetup{pdftitle={A quantitative form of Erdos Problem 42: Sidon sets with disjoint differences},
+ pdfauthor={Adam McKenna},bookmarksnumbered=true}
+\begin{document}
+\maketitle
+\begin{abstract}
+Erd\H{o}s Problem~42 asks whether, for every fixed \(M\) and all large \(N\), every Sidon set
+\(A\subseteq\{1,\ldots,N\}\) admits a Sidon set \(B\subseteq\{1,\ldots,N\}\) of size \(M\) with
+\((A-A)\cap(B-B)=\{0\}\). A positive answer was obtained in April 2026 by compactness arguments.
+We prove that for all large \(N\) and every nonempty Sidon set \(A\) there is such a set \(B\) with
+\(\lvert B\rvert\ge c\log N/\log\log N\), where \(c>0\) is an absolute constant. Consequently it is
+enough that \(N\ge\exp(CM\log 2M)\). A second consequence concerns the first question of
+Erd\H{o}s Problem~43: the excess in question there, which was already known to be unbounded, is at
+least of order \((\log N/\log\log N)^2\). The proof works in \(\Z/p\Z\), averages translates of the
+indicator function of \(A\), separates two cases according to whether some large average has almost
+maximal norm, and uses the Cauchy--Davenport theorem in the second case. It uses neither
+compactness nor a regularity lemma. The main theorem is formalized in Lean~4.
+
+\medskip
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 11B30; secondary 11B13, 05B10.
+
+\noindent\textbf{Keywords.} Sidon set, difference set, Erd\H{o}s problems, Cauchy--Davenport
+theorem, formal verification.
+\end{abstract}
+
+\section{Introduction}
+
+A finite subset \(S\) of an abelian group is a \emph{Sidon set} if \(x+y=z+w\) with
+\(x,y,z,w\in S\) implies \(\{x,y\}=\{z,w\}\). We write \([N]=\{1,\ldots,N\}\). All logarithms are
+natural.
+
+Erd\H{o}s Problem~42, as stated in Bloom's collection~\cite{Bloom42}, is the following. Let
+\(M\ge1\) and let \(N\) be sufficiently large in terms of \(M\). Is it true that for every Sidon set
+\(A\subseteq[N]\) there is another Sidon set \(B\subseteq[N]\) of size \(M\) such that
+\((A-A)\cap(B-B)=\{0\}\)? The set \(A\) has to be nonempty, since otherwise the intersection is
+empty. The answer is yes; this was known before the present work (see Section~\ref{sec:prior}).
+This paper is about how large \(B\) can be taken.
+
+\begin{theorem}\label{thm:main}
+There are absolute constants \(c>0\) and \(N_0\) such that for every \(N\ge N_0\) and every
+nonempty Sidon set \(A\subseteq[N]\) there is a Sidon set \(B\subseteq[N]\) with
+\[
+ (A-A)\cap(B-B)=\{0\}\qquad\text{and}\qquad \lvert B\rvert\ge c\,\frac{\log N}{\log\log N}.
+\]
+\end{theorem}
+
+Since every subset of a Sidon set is a Sidon set, this gives an explicit form of the threshold in
+the problem.
+
+\begin{corollary}\label{cor:threshold}
+There is an absolute constant \(C\) such that for every integer \(M\ge1\), every
+\(N\ge\exp(CM\log 2M)\) and every nonempty Sidon set \(A\subseteq[N]\) there is a Sidon set
+\(B\subseteq[N]\) with \(\lvert B\rvert=M\) and \((A-A)\cap(B-B)=\{0\}\).
+\end{corollary}
+
+Let \(f(N)\) be the maximum size of a Sidon set in \([N]\); it is known that
+\(f(N)\sim N^{1/2}\)~\cite{Singer1938,ErdosTuran1941}. The first question of Erd\H{o}s
+Problem~43~\cite{Bloom43} asks whether
+\[
+ \binom{\lvert A\rvert}{2}+\binom{\lvert B\rvert}{2}\le\binom{f(N)}{2}+O(1)
+\]
+for all Sidon sets \(A,B\subseteq[N]\) with \((A-A)\cap(B-B)=\{0\}\). It was observed by
+T.~Tao~\cite{Thread42} that a positive answer to Problem~42 gives a negative answer to this
+question, and the negative answer is recorded in~\cite{Barreto2026,Bloom43}. Theorem~\ref{thm:main}
+adds a rate of growth for the excess.
+
+\begin{corollary}\label{cor:excess}
+There is an absolute constant \(c'>0\) such that for all large \(N\) there are Sidon sets
+\(A,B\subseteq[N]\) with \(\lvert A\rvert=f(N)\), \((A-A)\cap(B-B)=\{0\}\) and
+\[
+ \binom{\lvert A\rvert}{2}+\binom{\lvert B\rvert}{2}\ge\binom{f(N)}{2}
+ +c'\Bigl(\frac{\log N}{\log\log N}\Bigr)^{2}.
+\]
+\end{corollary}
+
+\paragraph{Outline of the proof.}
+Reduce modulo a prime \(p\) between \(4N\) and \(8N\), and let \(F\) be the set of nonzero
+differences of the image of \(A\) in \(G=\Z/p\Z\). We look for a Sidon set \(C\subseteq G\) of size
+about \(\log p/\log\log p\) none of whose differences lies in \(F\); a suitable translate of \(C\),
+intersected with the image of \([N]\), gives \(B\). Let \(v_x\in\R^{G}\) be the indicator function
+of \(A-x\), and let \(u_X\) be the average of \(v_x\) over \(x\in X\). Because \(A\) is a Sidon set,
+the inner product \(\ip{v_x}{v_y}\) equals the indicator function of \(F\) at \(x-y\) when
+\(x\ne y\). Hence, for large sets \(X,Y\), the proportion of pairs \((x,y)\in X\times Y\) with
+\(x-y\notin F\) is essentially at least \(1-\ip{u_X}{u_Y}\). One has
+\(\norm{u_X}^2\le 1+o(1)\) for large \(X\). If \(\norm{u_X}^2\) stays below \(1-\theta\) for all
+large \(X\), the allowed differences have density at least \(\theta\) between any two large sets,
+and a greedy choice produces \(C\). Otherwise some large \(X\) has \(\norm{u_X}^2>1-\theta\). Then
+averages over subsets of \(X\) are close to \(u_X\), and by the Cauchy--Davenport theorem only a
+small proportion of the translations \(t\) leave \(u_X\) almost unchanged. So there are translates
+\(X+t_i\) whose averages are far apart, and the greedy choice can be made with the \(i\)-th point
+in the \(i\)-th translate.
+
+\section{Earlier and concurrent work}\label{sec:prior}
+
+The discussion thread of the problem~\cite{Thread42} is the main record. Dates below are those
+shown there or on the documents themselves.
+
+\paragraph{Fixed \(M\).} The case \(M=1\) is trivial. D.~Sedov treated \(M=2\) and \(M=3\) in
+January 2026, with a Lean~4 formalization of the case \(M=3\) that takes a theorem on sum-free sets
+as an axiom~\cite{Gusarich}. S.~Dutta observed on 16 February 2026 that a greedy argument settles
+every fixed \(M\) when \(\lvert A\rvert=o(N^{1/2})\)~\cite{Dutta2026}. On 27 April 2026 H.~Sandhu
+posted in the thread a proof for every \(M\) produced by GPT~5.5~Pro. Write-ups followed by
+K.~Barreto~\cite{Barreto2026} (29 April), P.~Chojecki~\cite{Chojecki2026} (30 April),
+N.~Sothanaphan~\cite{Sothanaphan2026} (1 May) and Sandhu~\cite{Sandhu2026} (linked on 1 May). All
+of these use a compactness argument and give no explicit threshold \(N_0(M)\). Lean proofs of the
+statement for fixed \(M\) are in~\cite{Shashi,Plby}.
+
+\paragraph{The common starting point.} The function \(1_A*1_{-A}\) is positive definite and
+differs from the indicator function of the forbidden differences only at \(0\), and \(\Z/p\Z\) has
+no nontrivial proper subgroups. This is the input of the proofs just listed, and it is also ours.
+In a post of 29 April 2026, Tao~\cite{Thread42} sketched the argument with the arithmetic
+regularity lemma: one models \(1_F\) by a function \(f\) with values in \([0,1]\) and uses the
+Cauchy--Davenport theorem to show that the set on which \(f\) is close to \(1\) is small. The step
+in Lemma~\ref{lem:periods} below, where the Cauchy--Davenport theorem bounds the number of
+translations that almost preserve \(u_X\), is parallel to this, with no model function.
+
+\paragraph{Quantitative statements.} In a post of 29 April 2026,
+Barreto~\cite{Thread42} reports that a write-up produced with GPT claims the threshold
+\(N_0(M)\le\exp(\exp(CM^2\log 2M))\), and in an addition to the post that it also gives
+\(\lvert B\rvert\ge c\,(\log\log N/\log\log\log N)^{1/2}\) for every nonempty Sidon set \(A\); the
+problem page~\cite{Bloom42} records the latter bound. We could not open the linked document. On
+30 April 2026 Tao proposed to reduce to maximal Sidon sets \(A\), take \(B\) at random and use the
+Fourier uniformity theorem of Ortega and Prendiville~\cite{OrtegaPrendiville}, and wrote that the
+success probability is of order \(\exp(-cM^2)\) for \(N\gg\exp(CM^2)\) ``perhaps''. Barreto then
+pointed out that the uniformity theorem applies to Sidon sets of maximum size and not to all sets
+that are maximal under inclusion, and Tao agreed. On the same day T.~Bloom announced ``an alternative Fourier route which delivers good
+bounds'', borrowing ideas of Kelley and Meka and from work on Chowla's cosine problem, described as
+a sketch. No bound is stated in that post, and we found no write-up, so we cannot compare it with
+Theorem~\ref{thm:main}. In our searches, which ended on 29 December 2026, we found no statement of
+Theorem~\ref{thm:main}, of the threshold in Corollary~\ref{cor:threshold}, or of the rate in
+Corollary~\ref{cor:excess}.
+
+\paragraph{Problem 43.} The implication from Problem~42 to a negative answer to the first question
+of Problem~43 is Tao's observation of 5 December 2025~\cite{Thread42}. The negative answer is
+stated as \cite[Corollary~1.2]{Barreto2026}, recorded on the problem page~\cite{Bloom43} and
+formalized in Lean in~\cite{Plby}. The second question of Problem~43, on sets of equal size, was
+answered in the negative by Barreto~\cite{Bloom43,Barreto2026}; we add nothing to it. In the
+direction of upper bounds, a draft of B.~Kim~\cite{Kim2026} states
+\(\lvert A\rvert^2+\lvert B\rvert^2\le N+O(N^{3/4})\) and leaves the order of the excess open. A
+repository created on 29 December 2026~\cite{PalmEntropy} studies families of \(k\) Sidon sets with
+disjoint differences and lists an effective lower bound for the excess as an open question;
+Corollary~\ref{cor:excess} is such a bound.
+
+\paragraph{Related.} Erd\H{o}s and Freud~\cite{ErdosFreud1984} study infinite sets \(A,B\) with
+\((A-A)\cap(B-B)=\{0\}\) and their densities. They do not treat a given finite Sidon set \(A\).
+
+\section{Setup}\label{sec:setup}
+
+We use two classical facts: Bertrand's postulate, and the Cauchy--Davenport
+theorem~\cite{Davenport1935}, which says that \(\lvert S+T\rvert\ge
+\min(p,\lvert S\rvert+\lvert T\rvert-1)\) for nonempty \(S,T\subseteq\Z/p\Z\) with \(p\) prime. By
+induction on \(k\ge1\), the \(k\)-fold sumset \(kS\) of a nonempty set \(S\) satisfies
+\begin{equation}\label{eq:CD}
+ \lvert kS\rvert\ge\min\bigl(p,\;k(\lvert S\rvert-1)+1\bigr).
+\end{equation}
+
+Throughout Sections~\ref{sec:setup}--\ref{sec:claim}, \(p\ge10^4\) is a prime, \(G=\Z/p\Z\), and
+\(A\subseteq G\) is a nonempty Sidon set whose size \(a=\lvert A\rvert\) satisfies
+\(2a(a-1)<p\). Let
+\[
+ F=(A-A)\setminus\{0\}.
+\]
+Then \(F=-F\) and \(0\notin F\), and since \(A\) is a Sidon set, each element of \(F\) is
+\(x-y\) for exactly one pair \((x,y)\in A^2\); so \(\lvert F\rvert=a(a-1)\). From
+\((a-1)^2\le a(a-1)<p/2\) we get \(a<1+(p/2)^{1/2}\le p^{1/2}\), and therefore
+\begin{equation}\label{eq:size}
+ a^2=\lvert F\rvert+a<\tfrac p2+p^{1/2}\le 0.51\,p .
+\end{equation}
+
+\subsection{The vectors}
+
+For \(t\in G\) let \(h(t)\) be the number of pairs \((x,y)\in A^2\) with \(x-y=t\). Thus
+\(h(0)=a\) and \(h(t)=1_F(t)\) for \(t\ne0\). For \(x\in G\) let \(v_x\in\R^{G}\) be given by
+\(v_x(z)=1_A(z+x)\); then \(\ip{v_x}{v_y}=h(x-y)\). For nonempty \(X\subseteq G\) let
+\[
+ u_X=\frac1{\lvert X\rvert}\sum_{x\in X}v_x ,\qquad \defect(X)=1-\norm{u_X}^2 ,
+\]
+and for nonempty \(X,Y\) let \(e(X,Y)\) be the proportion of the pairs \((x,y)\in X\times Y\) with
+\(x-y\notin F\). The norm is the Euclidean one.
+
+\begin{lemma}\label{lem:identities}
+For nonempty \(X,Y\subseteq G\) and \(t\in G\) the following hold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \(\displaystyle\ip{u_X}{u_Y}=1-e(X,Y)+\frac{a\,\lvert X\cap Y\rvert}{\lvert X\rvert\,\lvert Y\rvert}\).
+\item \(e(X,Y)\ge 1-\ip{u_X}{u_Y}\) and \(\norm{u_X}^2\le 1+a/\lvert X\rvert\).
+\item \(\ip{u_{X+t}}{u_{Y+t}}=\ip{u_X}{u_Y}\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For every pair \((x,y)\) we have \(h(x-y)=1-1_{G\setminus F}(x-y)+a\,1_{x=y}\): if \(x=y\) then
+\(x-y=0\notin F\), and both sides are \(a\); if \(x\ne y\), both sides are \(1_F(x-y)\). Averaging over \(X\times Y\) gives (a). The first part of (b) follows from (a). The
+second follows from (a) with \(Y=X\), since \(e(X,X)\ge0\). For (c), \(h\) depends only on the
+difference of the two indices.
+\end{proof}
+
+\subsection{Parameters}
+
+Fix an integer \(\ell\ge1\) and set
+\[
+ \theta=\frac1{10^4\ell^2},\qquad K=10^4\ell^3,\qquad q=\Bigl(\frac\theta2\Bigr)^{\ell},
+ \qquad Q_1=\frac{qp}{4\ell},\qquad Q_2=Ka .
+\]
+The assumptions on \(\ell\) are \(10\ell<p\) and
+\begin{equation}\label{eq:main-cond}
+ 32\,\ell^2K\le q^2p^{1/2}.
+\end{equation}
+Call \(X\subseteq G\) \emph{large} if \(\lvert X\rvert\ge Q_2\).
+
+\begin{lemma}\label{lem:sizes}
+Under these assumptions, \(4\ell Q_2\le qQ_1/2\) and \(\ell^3\le Q_2\le Q_1\). If \(X\) is large,
+then \(a\le\theta\lvert X\rvert\), and so \(\norm{u_X}^2\le1+\theta\). If \(X\) and \(Y\) are
+large, then
+\begin{equation}\label{eq:e-lower}
+ e(X,Y)\ge\tfrac12\norm{u_X-u_Y}^2-\theta .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since \(a<p^{1/2}\), condition~\eqref{eq:main-cond} gives
+\[
+ \frac{qQ_1}{2}=\frac{q^2p}{8\ell}\ge\frac{32\,\ell^2K\,p^{1/2}}{8\ell}
+ =4\ell Kp^{1/2}\ge 4\ell Q_2 .
+\]
+As \(q\le1\), this gives \(Q_2\le Q_1\), and \(Q_2\ge\ell^3\) because \(a\ge1\). For large \(X\) we
+have \(a/\lvert X\rvert\le 1/K\le\theta\), so Lemma~\ref{lem:identities}(b) gives the bound on
+\(\norm{u_X}^2\). Finally,
+\(2\ip{u_X}{u_Y}=\norm{u_X}^2+\norm{u_Y}^2-\norm{u_X-u_Y}^2\le 2+2\theta-\norm{u_X-u_Y}^2\), and
+\eqref{eq:e-lower} follows from Lemma~\ref{lem:identities}(b).
+\end{proof}
+
+\section{Greedy selection}
+
+\begin{lemma}\label{lem:greedy}
+Let \(p\) be an odd prime, \(F\subseteq\Z/p\Z\) with \(F=-F\) and \(0\notin F\), \(\ell\ge1\),
+\(0<\theta\le1\) and \(Q\ge\ell^3\). Let \(W_1,\ldots,W_\ell\subseteq\Z/p\Z\) be such that
+\(e(Y,Y')\ge\theta\) whenever \(i\ne j\), \(Y\subseteq W_i\), \(Y'\subseteq W_j\) and
+\(\lvert Y\rvert,\lvert Y'\rvert\ge Q\), where \(e\) is defined from \(F\) as above. Suppose that
+\((\theta/2)^{\ell}\lvert W_i\rvert\ge4\ell Q\) for every \(i\). Then there is a Sidon set \(C\)
+with \(\lvert C\rvert=\ell\) and \(x-y\notin F\) for all \(x,y\in C\).
+\end{lemma}
+
+The sets \(W_i\) need not be different. In particular the lemma applies with every \(W_i\) equal to
+one set \(W\) when \(e(Y,Y')\ge\theta\) for all \(Y,Y'\subseteq W\) of size at least \(Q\).
+
+\begin{proof}
+We choose \(x_1\in W_1,\ldots,x_\ell\in W_\ell\) in this order. Before step \(i\), let
+\[
+ W_j'=\{y\in W_j: y-x_r\notin F\text{ for all }r<i\}\qquad(j\ge i),
+\]
+and assume, as is true for \(i=1\), that \(\lvert W_j'\rvert\ge(\theta/2)^{i-1}\lvert W_j\rvert\).
+The right side is at least \(4\ell Q\). For \(j>i\) let \(Y_j\) be the set of \(x\in W_i'\) for
+which fewer than \((\theta/2)\lvert W_j'\rvert\) elements \(y\in W_j'\) satisfy \(x-y\notin F\).
+If \(\lvert Y_j\rvert\ge Q\), then \(e(Y_j,W_j')<\theta/2\), contrary to the hypothesis. So
+\(\lvert Y_j\rvert<Q\).
+
+Call \(x\) \emph{forbidden} if \(x=x_r\), or \(x=x_r+x_s-x_t\), or \(2x=x_r+x_s\) for some
+\(r,s,t<i\). There are at most \(\ell+\ell^3+\ell^2\le3\ell^3\le3Q\) forbidden elements, since
+\(p\) is odd. If \(\{x_1,\ldots,x_{i-1}\}\) is a Sidon set and \(x\) is not forbidden, then
+\(\{x_1,\ldots,x_{i-1},x\}\) is a Sidon set with one more element: a nontrivial relation in which
+\(x\) occurs has, after cancellation of equal terms on the two sides, one of the forms \(x=x_r\),
+\(x+x_t=x_r+x_s\) or \(2x=x_r+x_s\).
+
+Excluding the forbidden elements and the sets \(Y_j\) removes at most
+\((\ell-1)Q+3Q<4\ell Q\le\lvert W_i'\rvert\) elements from \(W_i'\), so a suitable
+\(x_i\in W_i'\) exists. Since \(x_i\notin Y_j\), the size assumption holds at step \(i+1\). As
+\(F=-F\) and \(0\notin F\), the set \(C=\{x_1,\ldots,x_\ell\}\) has the required properties.
+\end{proof}
+
+\section{Sets with small defect}
+
+\begin{lemma}\label{lem:subset}
+Let \(\theta>0\) and let \(X\subseteq G\) be nonempty with \(a\le\theta\lvert X\rvert\) and
+\(\defect(X)\le\theta\). Then there is \(X^\ast\subseteq X\) with
+\(\lvert X^\ast\rvert\ge\lvert X\rvert/2\) such that \(\norm{u_Y-u_X}^2\le10\theta\) for every
+nonempty \(Y\subseteq X^\ast\) with \(a\le\theta\lvert Y\rvert\).
+\end{lemma}
+
+\begin{proof}
+For \(x\in X\),
+\[
+ \ip{v_x}{u_X}=\frac1{\lvert X\rvert}\sum_{y\in X}h(x-y)\le1+\frac{a}{\lvert X\rvert}\le1+\theta .
+\]
+The mean of \(\ip{v_x}{u_X}\) over \(x\in X\) is \(\norm{u_X}^2\ge1-\theta\). So the nonnegative
+numbers \(1+\theta-\ip{v_x}{u_X}\) have mean at most \(2\theta\), and at most \(2/5\) of them
+exceed \(5\theta\). Hence \(X^\ast=\{x\in X:\ip{v_x}{u_X}\ge1-4\theta\}\) has at least
+\(3\lvert X\rvert/5\) elements. If \(Y\) is as stated, then \(\ip{u_Y}{u_X}\ge1-4\theta\) by
+averaging, and \(\norm{u_Y}^2,\norm{u_X}^2\le1+\theta\) by Lemma~\ref{lem:identities}(b). Therefore
+\(\norm{u_Y-u_X}^2\le 2(1+\theta)-2(1-4\theta)=10\theta\).
+\end{proof}
+
+\begin{lemma}\label{lem:periods}
+Let \(\theta\le10^{-4}\) and let \(X\subseteq G\) be nonempty with \(\defect(X)\le\theta\). For
+\(t\in G\) let \(D(t)=\norm{u_X-u_{X+t}}\). If \(0<\rho\le0.9\), then the set
+\(S=\{t\in G:D(t)\le\rho\}\) has at most \(3\rho p+1\) elements.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:identities}(c), \(D(s+t)\le D(s)+D(t)\). Hence \(D\le k\rho\) on \(kS\). Next,
+\(\sum_{t\in G}\ip{u_X}{u_{X+t}}\) is the average over \(x,y\in X\) of
+\(\sum_{t\in G}h(x-y-t)=a^2\), so it equals \(a^2\). As \(\norm{u_{X+t}}=\norm{u_X}\), it follows
+from~\eqref{eq:size} that the mean of \(D(t)^2\) over \(t\in G\) is
+\[
+ 2\norm{u_X}^2-\frac{2a^2}{p}\ge2(1-\theta)-1.02>0.81 .
+\]
+So \(D(t_0)>0.9\) for some \(t_0\). Let \(k=\lfloor0.9/\rho\rfloor\). Then \(k\ge1\),
+\(k\ge0.45/\rho\) and \(k\rho\le0.9\), so \(t_0\notin kS\) and \(kS\ne G\). Note that \(0\in S\).
+By~\eqref{eq:CD}, \(k(\lvert S\rvert-1)+1<p\), so
+\(\lvert S\rvert<p/k+1\le\frac{20}{9}\rho p+1\).
+\end{proof}
+
+\section{The cyclic statement}\label{sec:claim}
+
+\begin{proposition}\label{prop:cyclic}
+Let \(p\ge10^4\) be prime, \(A\subseteq\Z/p\Z\) a nonempty Sidon set with
+\(2\lvert A\rvert(\lvert A\rvert-1)<p\), and \(\ell\ge1\) an integer with \(10\ell<p\) that
+satisfies~\eqref{eq:main-cond}. Then there is a Sidon set \(C\subseteq\Z/p\Z\) with
+\(\lvert C\rvert=\ell\) and \((C-C)\cap(A-A)=\{0\}\).
+\end{proposition}
+
+\begin{proof}
+It suffices to find a Sidon set \(C\) of size \(\ell\) with \(x-y\notin F\) for all \(x,y\in C\).
+
+\emph{Case 1: \(\defect(Z)\ge\theta\) for every \(Z\subseteq G\) with \(\lvert Z\rvert\ge Q_1\).}
+If \(\lvert Y\rvert,\lvert Y'\rvert\ge Q_1\), then by Lemma~\ref{lem:identities}(b)
+\[
+ e(Y,Y')\ge1-\ip{u_Y}{u_{Y'}}\ge1-\tfrac12\bigl(\norm{u_Y}^2+\norm{u_{Y'}}^2\bigr)\ge\theta .
+\]
+Apply Lemma~\ref{lem:greedy} with \(W_i=G\) and \(Q=Q_1\). The hypotheses hold because
+\(Q_1\ge Q_2\ge\ell^3\) and \(qp=4\ell Q_1\).
+
+\emph{Case 2: there is \(X\subseteq G\) with \(\lvert X\rvert\ge Q_1\) and \(\defect(X)<\theta\).}
+By Lemma~\ref{lem:sizes}, \(X\) is large. Let \(X^\ast\) be given by Lemma~\ref{lem:subset}, and let
+\(S\) be the set of Lemma~\ref{lem:periods} for \(\rho=13\,\theta^{1/2}=0.13/\ell\). Then
+\(\lvert S\rvert\le0.39\,p/\ell+1\). Choose \(t_1,\ldots,t_\ell\) in this order with
+\(t_i\notin t_r+S\) for all \(r<i\). This is possible, since at most
+\((\ell-1)(0.39\,p/\ell+1)<0.39\,p+\ell<p\) elements are excluded. Then
+\(\norm{u_{X+t_i}-u_{X+t_r}}=D(t_i-t_r)>\rho\) for \(r<i\).
+
+Put \(W_i=X^\ast+t_i\). Let \(i\ne j\), \(Y\subseteq W_i\), \(Y'\subseteq W_j\) with
+\(\lvert Y\rvert,\lvert Y'\rvert\ge Q_2\). By Lemma~\ref{lem:subset}, applied to \(Y-t_i\), and by
+Lemma~\ref{lem:identities}(c), \(\norm{u_Y-u_{X+t_i}}\le(10\theta)^{1/2}\), and similarly for
+\(Y'\) and \(t_j\). Hence
+\[
+ \norm{u_Y-u_{Y'}}\ge\bigl(13-2\sqrt{10}\bigr)\theta^{1/2}>6\,\theta^{1/2},
+\]
+and~\eqref{eq:e-lower} gives \(e(Y,Y')\ge18\theta-\theta\ge\theta\). Apply
+Lemma~\ref{lem:greedy} with \(Q=Q_2\). The size hypothesis holds because
+\(q\lvert W_i\rvert\ge qQ_1/2\ge4\ell Q_2\) by Lemma~\ref{lem:sizes}.
+\end{proof}
+
+\section{Proof of the theorem and of the corollaries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let \(N\) be large. By Bertrand's postulate there is a prime \(p\) with \(4N<p\le8N\). Let
+\(G=\Z/p\Z\), let \(I\subseteq G\) be the set of residues of \(1,\ldots,N\), and let
+\(\bar A\subseteq I\) be the set of residues of the elements of \(A\). An equality \(x+y=z+w\) in
+\(G\) between residues of elements of \([N]\) holds in the integers, because \(p>4N\). So
+\(\bar A\) is a Sidon set in \(G\), and \(\lvert\bar A\rvert=\lvert A\rvert=a\). The \(a(a-1)\)
+differences of distinct elements of \(A\) are distinct nonzero integers in \([-(N-1),N-1]\), so
+\(a(a-1)\le 2N-2<p/2\).
+
+Let \(\ell=\lfloor\log p/(10\log\log p)\rfloor\). Taking logarithms,
+condition~\eqref{eq:main-cond} reads
+\[
+ \tfrac12\log p\ge2\ell\log(2\cdot10^4\ell^2)+\log(32\cdot10^4\,\ell^5).
+\]
+Since \(\ell\le\log p\), the right side is at most
+\(4\ell\log\log p+O(\ell+\log\log p)\le(0.4+o(1))\log p\). So~\eqref{eq:main-cond},
+\(1\le\ell<p/10\) and \(p\ge10^4\) hold once \(N\) exceeds an absolute constant. Let \(C\) be the
+set given by Proposition~\ref{prop:cyclic} for \(\bar A\).
+
+We have \(\sum_{s\in G}\lvert C\cap(I+s)\rvert=\lvert C\rvert\,\lvert I\rvert=\ell N\). So there is
+\(s\) with \(\lvert(C-s)\cap I\rvert\ge\ell N/p\ge\ell/8\). Let \(B\subseteq[N]\) be the set of
+integers whose residues form \((C-s)\cap I\). Then \(B\) is nonempty and
+\[
+ \lvert B\rvert\ge\frac\ell8\ge\frac1{100}\cdot\frac{\log N}{\log\log N}
+\]
+for large \(N\). An equality \(x+y=z+w\) in \(B\) holds modulo \(p\); translation by \(s\) places it
+in \(C\), and reduction modulo \(p\) is injective on \([N]\). So \(B\) is a Sidon set. Let
+\(b\ne b'\) in \(B\). The residue of \(b-b'\) is the difference of two distinct elements of \(C\),
+so it is nonzero and it is not in \((\bar A-\bar A)\setminus\{0\}\). Hence \(b-b'\) is not a
+difference of two elements of \(A\). Since \(0\) lies in \(A-A\) and in \(B-B\), we conclude that
+\((A-A)\cap(B-B)=\{0\}\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:threshold}]
+Let \(c\) and \(N_0\) be as in Theorem~\ref{thm:main}, let \(C\) be large in terms of \(c\) and
+\(N_0\), and let \(N\ge\exp(x)\) with \(x=CM\log 2M\). Then \(x\ge C\log2\ge e\) and
+\(N\ge 2^{C}\ge N_0\). The function \(t/\log t\) is increasing for \(t\ge e\), so
+\[
+ \frac{\log N}{\log\log N}\ge\frac{x}{\log x}
+ =\frac{CM\log 2M}{\log C+\log M+\log\log 2M}
+ \ge\frac{CM\log 2M}{\log C+2\log 2M}.
+\]
+The set given by Theorem~\ref{thm:main} therefore has at least
+\(M\cdot cC\log 2M/(\log C+2\log 2M)\) elements. This is at least \(M\) when
+\((cC-2)\log 2M\ge\log C\), which holds for all \(M\ge1\) if \(C\) is large enough. Any subset
+\(B\) of size \(M\) of that set is a Sidon set, and \(B-B\) contains \(0\) and is contained in the
+difference set of the larger set. Hence \((A-A)\cap(B-B)=\{0\}\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:excess}]
+Apply Theorem~\ref{thm:main} to a Sidon set \(A\subseteq[N]\) with \(\lvert A\rvert=f(N)\). For
+large \(N\) the set \(B\) has at least two elements, so
+\(\binom{\lvert B\rvert}{2}\ge\lvert B\rvert^2/4\ge(c^2/4)(\log N/\log\log N)^2\).
+\end{proof}
+
+\section{The Lean formalization}\label{sec:lean}
+
+Theorem~\ref{thm:main} is formalized in Lean~4~\cite{Lean4} with Mathlib~\cite{Mathlib}, both at
+version v4.37.0, in the repository~\cite{Repo}. The statement is
+\begin{small}
+\begin{alltt}
+theorem Erdos42.main : \(\exists\) c : \(\R\), 0 < c \(\wedge\) \(\exists\) N\(\sb{0}\) : \(\N\), \(\forall\) N : \(\N\), N\(\sb{0}\) \(\le\) N \(\to\)
+    \(\forall\) A : Finset \(\Z\), A.Nonempty \(\to\) A \(\subseteq\) Finset.Icc 1 (N : \(\Z\)) \(\to\) IsSidon A \(\to\)
+      \(\exists\) B : Finset \(\Z\), B \(\subseteq\) Finset.Icc 1 (N : \(\Z\)) \(\wedge\) IsSidon B \(\wedge\)
+        (A - A) \(\cap\) (B - B) = \{0\} \(\wedge\)
+        c * Real.log N / Real.log (Real.log N) \(\le\) (B.card : \(\R\))
+\end{alltt}
+\end{small}
+where \lean{IsSidon S} says that \(x+y=z+w\) with \(x,y,z,w\in S\) implies \((x,y)=(z,w)\) or
+\((x,y)=(w,z)\). The theorem has no hypothesis beyond those shown; Bertrand's postulate and the
+Cauchy--Davenport theorem are taken from Mathlib. The proof uses no \lean{sorry} and only the
+axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The constant it produces is
+\(c=1/320\).
+
+The steps of the paper correspond to declarations of \lean{Erdos42/Main.lean} as follows.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper & Lean declarations \\
+\midrule
+\eqref{eq:CD} & \lean{card\_sumsetPow} \\
+\eqref{eq:size} & \lean{card\_lt\_sqrt}, \lean{card\_sq\_le} \\
+Lemma~\ref{lem:identities} & \lean{inner\_v}, \lean{inner\_u}, \lean{inner\_u\_shift},
+  \lean{norm\_u\_sq\_le}, \lean{one\_sub\_inner\_le\_e} \\
+Lemma~\ref{lem:sizes} & \lean{e\_ge}; the rest is inside \lean{claim} \\
+Lemma~\ref{lem:greedy} & \lean{sidon\_insert}, \lean{card\_bad\_lt}, \lean{greedy} \\
+Lemma~\ref{lem:subset} & \lean{small\_defect\_subset} \\
+Lemma~\ref{lem:periods} & \lean{sum\_inner\_shift}, \lean{card\_almost\_periods} \\
+Proposition~\ref{prop:cyclic} & \lean{choose\_translations}, \lean{claim} \\
+Theorem~\ref{thm:main} & \lean{reduce}, \lean{pull\_back}, \lean{ell\_conditions},
+  \lean{ell\_lower}, \lean{main} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Not formalized:} Corollary~\ref{cor:threshold}, Corollary~\ref{cor:excess}, and every
+statement about earlier work.
+
+To check what is claimed without reading the proof, read the file \lean{Challenge.lean} in the
+directory \lean{comparator/Headline/}. It imports only Mathlib, restates \lean{IsSidon}, and
+states the theorem under the following name:
+\begin{center}
+\lean{Headline.sidon\_avoiding\_differences}.
+\end{center}
+The module \lean{Solution.lean} next to it proves the same statement from \lean{Erdos42.main}. The
+continuous integration workflow of the repository runs
+\lean{leanprover/comparator}~\cite{Comparator}, which checks that the two statements agree and that
+only the three axioms above are used, and which replays the proof in the Lean kernel and in the
+independent checker nanoda~\cite{Nanoda}. The comparator is built at a fixed commit with a one-line
+change to the parser of its export tool, needed for this Lean version; the change is described in
+the repository.
+
+\section{How this work was produced and checked}
+
+This work was written by AI.
+\begin{itemize}
+\item The proof was found and written by an AI agent (Anthropic Claude Opus 5.6) on 24 December
+2026, during a sweep of the Erd\H{o}s problems.
+\item A second AI agent of the same model checked that written proof line by line and reported no
+gap. Its report, which also covers the arguments for the two corollaries, is in the repository. It
+is a check by the same model family and is not independent review in the usual sense.
+\item AI agents (Claude Opus 5.6) wrote the Lean formalization on 26 December 2026. The Lean kernel
+and nanoda check Theorem~\ref{thm:main}.
+\item This paper was written on 29 December 2026 by an AI agent (Claude Sonnet 5.6) from the
+checked proof and the records of the literature searches. The text of the paper has not had a
+separate referee pass.
+\item No human has reviewed the proofs, and the paper has not been peer reviewed.
+\end{itemize}
+The searches for earlier work covered the problem pages and their threads, arXiv, GitHub, zbMATH
+and other indexes and a local library. Some items could not be reached: the Overleaf document
+mentioned in Section~\ref{sec:prior} and MathSciNet. Full-text search of viXra and rxiv was
+blocked. Of several repositories only the statements were read.
+
+\begin{thebibliography}{99}
+\bibitem{Bloom42} T.~F. Bloom, \emph{Erd\H{o}s Problem \#42},
+\url{https://www.erdosproblems.com/42}, accessed 29 December 2026.
+
+\bibitem{Thread42} Discussion thread of Erd\H{o}s Problem \#42,
+\url{https://www.erdosproblems.com/forum/thread/42}, accessed 29 December 2026.
+
+\bibitem{Bloom43} T.~F. Bloom, \emph{Erd\H{o}s Problem \#43},
+\url{https://www.erdosproblems.com/43}, accessed 29 December 2026.
+
+\bibitem{Barreto2026} K.~Barreto, \emph{Sidon difference avoidance}, note, 29 April 2026,
+\url{https://drive.google.com/file/d/1xZQzwqvAZ2LK47rxQfHLzQKbKnZAuLzU/view}.
+
+\bibitem{Chojecki2026} P.~Chojecki, \emph{A Fourier-positive proof of Erd\H{o}s Problem 42}, draft
+note, 30 April 2026, \url{https://www.ulam.ai/research/erdos42-note.pdf}.
+
+\bibitem{Sothanaphan2026} N.~Sothanaphan, \emph{A compact Fourier--compactness proof of Erd\H{o}s
+Problem 42}, note, 1 May 2026,
+\url{https://drive.google.com/file/d/1dc-5n7NHDODwjp3on1n6e1LcBd2_IDXv/view}.
+
+\bibitem{Sandhu2026} H.~Sandhu, \emph{A compact Cayley lemma and a Sidon difference-avoidance
+theorem}, note, 2026,
+\url{https://drive.google.com/file/d/137rQ5H1un2ZsKdq3WnAX_ZDhjyX78HZp/view}.
+
+\bibitem{Dutta2026} S.~Dutta, \emph{A subcase of Problem \#42}, blog post, 16 February 2026,
+\url{https://sayandutta314159.blogspot.com/2026/02/a-subcase-of-problem-42.html}.
+
+\bibitem{Kim2026} B.~Kim, \emph{An asymptotic form of Erd\H{o}s Problem \#43 for pairs of Sidon
+sets}, draft, 30 April 2026,
+\url{https://drive.google.com/file/d/1Y4Z-qo5O2_29Yx7HeNGyn3P9KhELIS47/view}.
+
+\bibitem{Gusarich} D.~Sedov, \emph{erdos42}, Lean~4 repository,
+\url{https://github.com/Gusarich/erdos42}.
+
+\bibitem{Shashi} Shashi456, \emph{erdos-formalizations}, file
+\texttt{Erdos/P42/CompactCayley/Proof.lean},
+\url{https://github.com/Shashi456/erdos-formalizations}.
+
+\bibitem{Plby} plby, \emph{lean-proofs}, files \texttt{Erdos42.lean} and \texttt{Erdos43.lean},
+\url{https://github.com/plby/lean-proofs}.
+
+\bibitem{PalmEntropy} palmentropyc, \emph{Multi-set difference-disjoint Sidon families
+(Erd\H{o}s Problem \#43)}, repository, commit \texttt{36d9bed}, 29 December 2026,
+\url{https://github.com/palmentropyc/erdos-43}.
+
+\bibitem{Davenport1935} H.~Davenport, On the addition of residue classes,
+\emph{J. London Math. Soc.} \textbf{10} (1935), 30--32.
+\href{https://doi.org/10.1112/jlms/s1-10.37.30}{doi:10.1112/jlms/s1-10.37.30}.
+
+\bibitem{ErdosFreud1984} P.~Erd\H{o}s and R.~Freud, On disjoint sets of differences,
+\emph{J. Number Theory} \textbf{18} (1984), 99--109.
+\href{https://doi.org/10.1016/0022-314X(84)90046-5}{doi:10.1016/0022-314X(84)90046-5}.
+
+\bibitem{ErdosTuran1941} P.~Erd\H{o}s and P.~Tur\'an, On a problem of Sidon in additive number
+theory, and on some related problems, \emph{J. London Math. Soc.} \textbf{16} (1941), 212--215.
+\href{https://doi.org/10.1112/jlms/s1-16.4.212}{doi:10.1112/jlms/s1-16.4.212}.
+
+\bibitem{Singer1938} J.~Singer, A theorem in finite projective geometry and some applications to
+number theory, \emph{Trans. Amer. Math. Soc.} \textbf{43} (1938), 377--385.
+\href{https://doi.org/10.1090/S0002-9947-1938-1501951-4}{doi:10.1090/S0002-9947-1938-1501951-4}.
+
+\bibitem{OrtegaPrendiville} M.~Ortega and S.~Prendiville, Extremal Sidon sets are Fourier uniform,
+with applications to partition regularity, \emph{J. Th\'eor. Nombres Bordeaux} \textbf{35} (2023),
+115--134. \href{https://doi.org/10.5802/jtnb.1239}{doi:10.5802/jtnb.1239}.
+
+\bibitem{Lean4} L.~de Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in
+\emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer, 2021,
+625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of
+the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
+367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Comparator} leanprover, \emph{comparator},
+\url{https://github.com/leanprover/comparator}.
+
+\bibitem{Nanoda} ammkrn, \emph{nanoda\_lib}, \url{https://github.com/ammkrn/nanoda_lib}.
+
+\bibitem{Repo} A.~McKenna, \emph{erdos-42}, repository with this paper and the Lean development,
+\url{https://github.com/mysticflounder/erdos-42}.
+\end{thebibliography}
+\end{document}

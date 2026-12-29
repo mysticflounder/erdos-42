@@ -33,7 +33,7 @@ jobs:
     name: build and axiom audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install elan (Lean toolchain manager)
         run: |
@@ -55,7 +55,7 @@ jobs:
     name: leanprover/comparator (nanoda and Lean kernel)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install elan (Lean toolchain manager)
         run: |
@@ -74,6 +74,11 @@ jobs:
       - name: Install Rust (for nanoda)
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Install Go (for landrun)
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+
       - name: Build landrun, comparator, lean4export and nanoda
         run: |
           set -euo pipefail
@@ -88,12 +93,13 @@ jobs:
           cd "$RUNNER_TEMP/cmp"
           git checkout "$COMPARATOR_COMMIT"
           echo "$COMPARATOR_TOOLCHAIN" > lean-toolchain
-          lake build
+          # The first build fetches lean4export and then fails in Export/Parse.lean, which uses a
+          # function that Lean v4.37.0 no longer has. The replacement below repairs it.
+          lake build || echo "first build failed, as expected before the replacement"
           PARSE=.lake/packages/lean4export/Export/Parse.lean
           sed -i 's/Json\.Parser\.anyCore\.run line/Json.parse line/' "$PARSE"
           grep -F 'Json.parse line' "$PARSE"
-          lake build
-          lake build lean4export
+          lake build comparator lean4export
           echo "COMPARATOR_BIN=$RUNNER_TEMP/cmp/.lake/build/bin/comparator" >> "$GITHUB_ENV"
           echo "COMPARATOR_LEAN4EXPORT=$RUNNER_TEMP/cmp/.lake/packages/lean4export/.lake/build/bin/lean4export" >> "$GITHUB_ENV"
 

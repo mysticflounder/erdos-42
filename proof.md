@@ -2,6 +2,9 @@
 
 Label: PROVEN (1 referee report, all confirmed: referee/0042-proof1.json).
 
+This is the working text that the referee checked and that the Lean development follows. The
+paper, [`paper/erdos-42.pdf`](paper/erdos-42.pdf), presents the same argument with references.
+
 ## Statement
 
 **Theorem.** There are absolute constants `c > 0` and `N_0` such that for every
@@ -180,8 +183,17 @@ elements of `A`: a nonzero difference of `A` has its residue in `F`. So
 
 ## 6. Consequence for problem 43
 
-Let `f(N)` be the maximum size of a Sidon set in `{1,...,N}`. Apply the theorem
-to a Sidon set `A` with `|A| = f(N)`. For large `N` this gives Sidon sets
+Let `f(N)` be the maximum size of a Sidon set in `{1,...,N}`. The first question of problem 43
+asks whether `binom(|A|,2) + binom(|B|,2) <= binom(f(N),2) + O(1)` for Sidon sets
+`A, B ⊂ {1,...,N}` with `(A - A) ∩ (B - B) = {0}`.
+
+The negative answer to this question was already known. T. Tao observed (5 December 2025,
+https://www.erdosproblems.com/forum/thread/42) that a positive answer to problem 42 gives it, by
+taking `|A| = f(N)`. K. Barreto, *Sidon Difference Avoidance* (29 April 2026), Corollary 1.2,
+states it, and it is recorded at https://www.erdosproblems.com/43. What the theorem above adds is
+a rate of growth for the excess.
+
+Apply the theorem to a Sidon set `A` with `|A| = f(N)`. For large `N` this gives Sidon sets
 `A, B ⊂ {1,...,N}` with `(A - A) ∩ (B - B) = {0}` and
 
     binom(|A|,2) + binom(|B|,2) >= binom(f(N),2) + c' (log N / log log N)^2
@@ -190,24 +202,26 @@ for an absolute constant `c' > 0`.
 
 ## 7. Relation to earlier work
 
-The input is the one used in the 2026 proofs of problem 42 (Harjas Sandhu with
-GPT 5.5 Pro, and the discussion by T. Bloom, W. Sawin and T. Tao, at
-https://www.erdosproblems.com/forum/thread/42): `h = 1_A * 1_{-A}` is positive
-definite and differs from the indicator function of the forbidden differences
-only at `0`, and `Z/pZ` has no nontrivial proper subgroups. The thread
-describes compactness proofs, a regularity-lemma formulation, and an effective
-version by K. Barreto with GPT, which claims `N_0(M) <= exp(exp(C M^2 log 2M))`
-and `|B| >> (log log N / log log log N)^{1/2}`; the problem page records the
-second bound. The write-ups behind the links in the thread were not opened.
-Sections 2-4 above use neither compactness nor a regularity lemma.
+The input is the one used in the 2026 proofs of problem 42 (Harjas Sandhu with GPT 5.5 Pro, and
+the discussion by T. Bloom, W. Sawin and T. Tao, at
+https://www.erdosproblems.com/forum/thread/42): `h = 1_A * 1_{-A}` is positive definite and
+differs from the indicator function of the forbidden differences only at `0`, and `Z/pZ` has no
+nontrivial proper subgroups.
 
-In the thread (30 April 2026) Bloom announces a different Fourier route "which
-delivers good bounds", with ideas of Kelley-Meka and from Chowla's cosine
-problem. No write-up of it was found, and its bound is not stated there. No
-published bound as strong as the theorem above was found in the searches of
-2026-12-24.
+In a post of 29 April 2026 in that thread, T. Tao sketched the argument with the arithmetic
+regularity lemma: the indicator function of the forbidden differences is modelled by a function
+`0 <= f <= 1`, and the Cauchy-Davenport theorem shows that the set `{f >= 1 - ε}` is small. The
+step in Lemma 3 above, where Cauchy-Davenport bounds the set of translations that almost preserve
+`u_X`, is parallel to this, with no model function.
 
-*Note added 2026-12-26.* The write-ups linked from the thread were opened after
-this section was written, as far as they are readable without a login. The
-README lists what was read and what could not be read.
+The thread describes compactness proofs. In a post of 29 April 2026 K. Barreto reports claims of
+an effective version obtained with GPT: `N_0(M) <= exp(exp(C M^2 log 2M))` and
+`|B| >> (log log N / log log log N)^{1/2}`; the problem page records the second bound. The document
+linked for them (Overleaf) could not be opened. Sections 2-4 above use neither compactness nor a
+regularity lemma.
 
+In the thread (30 April 2026) Bloom announces a different Fourier route "which delivers good
+bounds", with ideas of Kelley-Meka and from Chowla's cosine problem. No write-up of it was found,
+and its bound is not stated there. No statement of a bound as strong as the theorem above was found
+in the searches that ended on 29 December 2026. The README lists the earlier work and what could
+not be read.

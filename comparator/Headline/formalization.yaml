@@ -1,23 +1,22 @@
-# formalization.yaml (v0.3): metadata for this formalization.
-# {{NEEDS_ADAM_INPUT}} marks values that only the project owner can fill in.
+# formalization.yaml (v0.3): metadata for the Lean formalization in this repository.
 
 version: "v0.3"
 
 project:
   name: "erdos-42"
-  authors: ["mysticflounder"]
+  authors: ["Adam McKenna"]
   license: "MIT"
   license_note: "MIT for the Lean code; CC BY 4.0 for the text (see LICENSE)."
 
 arxiv_categories: ["math.NT", "math.CO"]
-msc2020: ["11B13", "11B30"]
+msc2020: ["11B30", "11B13", "05B10"]
 
 sources:
-  - title: "A quantitative form of Erdős problem 42"
-    authors: ["mysticflounder"]
-    id: "proof.md in this repository"
+  - title: "A quantitative form of Erdős Problem 42: Sidon sets with disjoint differences"
+    authors: ["Adam McKenna"]
+    id: "paper/erdos-42.pdf in this repository"
     type: "other"
-    note: "The informal proof that was formalized."
+    note: "Theorem 1.1 is the formalized statement. proof.md is the working text the Lean files follow."
   - title: "Erdős Problem #42"
     authors: ["T. F. Bloom (site editor)"]
     id: "https://www.erdosproblems.com/42"
@@ -26,9 +25,9 @@ sources:
     prior_work: >
       The statement for each fixed M was proved in April 2026 (GPT 5.5 Pro prompted by H. Sandhu;
       K. Barreto, "Sidon Difference Avoidance") and formalized in Lean in May 2026
-      (github.com/Shashi456/erdos-formalizations, Erdos/P42/CompactCayley/Proof.lean). The closest
-      earlier size bound claimed for every nonempty Sidon set A, |B| >= c (log log N / log log log N)^(1/2), is stated by K. Barreto in
-      the thread and recorded on the problem page.
+      (github.com/Shashi456/erdos-formalizations, Erdos/P42/CompactCayley/Proof.lean). A size bound
+      |B| >= c (log log N / log log log N)^(1/2) for every nonempty Sidon set A is reported by
+      K. Barreto in the thread and recorded on the problem page.
   - title: "On disjoint sets of differences"
     authors: ["P. Erdős", "R. Freud"]
     id: "J. Number Theory 18 (1984) 99-109, DOI 10.1016/0022-314X(84)90046-5"
@@ -37,10 +36,10 @@ sources:
 
 status:
   scope: >
-    The main theorem of proof.md: absolute constants c > 0 and N₀ such that for all N ≥ N₀ and every
+    Theorem 1.1 of the paper: absolute constants c > 0 and N₀ such that for all N ≥ N₀ and every
     nonempty Sidon set A in {1,...,N} there is a Sidon set B in {1,...,N} with
-    (A - A) ∩ (B - B) = {0} and |B| ≥ c log N / log log N. Not formalized: the threshold N₀(M) for
-    fixed M, and the consequence for problem #43.
+    (A - A) ∩ (B - B) = {0} and |B| ≥ c log N / log log N. Not formalized: Corollary 1.2 (the
+    threshold for fixed M) and Corollary 1.3 (the consequence for problem #43).
   sorry_count: 0
   sorry_in_definitions: 0
   sorry_note: "Challenge.lean contains one sorry by design; it is the statement to be proved."
@@ -64,31 +63,33 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["Anthropic Claude (exact model versions: {{NEEDS_ADAM_INPUT}})"]
+      models: ["claude-opus-5-6 (proof, referee, Lean)", "claude-sonnet-5-6 (paper)"]
       framework: "Claude Code"
+      tool_setup: >
+        AI agents wrote the informal proof and its referee report (2026-12-24), the Lean
+        formalization and the comparator packaging (2026-12-26), and the paper (2026-12-29).
       cost:
-        wall_time: "{{NEEDS_ADAM_INPUT}}"
-        spend_usd: "{{NEEDS_ADAM_INPUT}}"
-        tokens: "{{NEEDS_ADAM_INPUT}}"
-        hardware: "{{NEEDS_ADAM_INPUT}}"
-  notes: >
-    AI agents wrote the informal proof (2026-12-24) and the Lean formalization (2026-12-26). An AI
-    referee agent checked the informal proof (referee/0042-proof1.json).
+        wall_time: "not recorded"
+        spend_usd: "not recorded"
+        tokens: "not recorded"
+        hardware: "not recorded"
 
 fidelity:
   divergences: >
     None known. The Lean theorem takes A as a finite set of integers in [1, N] and the difference
-    sets in the integers, as in the informal statement.
+    sets in the integers, as in Theorem 1.1 of the paper.
 
 review:
   status: "self-assessed"
   reviewers: []
-  notes: "No human peer review."
+  notes: >
+    An AI referee agent of the same model checked the informal proof (referee/0042-proof1.json).
+    No human review.
 
 alignment:
   namespace: "Erdos42 (restated under Headline for the comparator)"
   statements:
-    - source: "proof.md, Theorem"
+    - source: "Paper, Theorem 1.1"
       lean: "Erdos42.main"
       module: "Erdos42.Main"
       status: "proved"

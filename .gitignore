@@ -1,2 +1,12 @@
 /.lake/
 __pycache__/
+.DS_Store
+# LaTeX build files (the PDF in paper/ is tracked)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/build.out
