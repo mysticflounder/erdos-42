@@ -162,8 +162,7 @@ The numerical checks run with `uv run refproof1_check.py`, and the paper builds 
 
 This work was written by AI.
 
-- An AI agent (Anthropic Claude Opus 5.6) wrote the proof on 24 December 2026, during a sweep of the
-  Erdős problems.
+- An AI agent (Anthropic Claude Opus 5.6) wrote the proof on 24 December 2026.
 - Another AI agent of the same model checked it line by line. Its report is
   [`referee/0042-proof1.json`](referee/0042-proof1.json), with verdict `confirmed`. Paths that begin
   with `work/0042/` in the report refer to the root of this repository. The report says which
