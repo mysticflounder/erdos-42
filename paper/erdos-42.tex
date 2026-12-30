@@ -114,7 +114,8 @@ the inner product \(\ip{v_x}{v_y}\) equals the indicator function of \(F\) at \(
 \(\norm{u_X}^2\le 1+o(1)\) for large \(X\). If \(\norm{u_X}^2\) stays below \(1-\theta\) for all
 large \(X\), the allowed differences have density at least \(\theta\) between any two large sets,
 and a greedy choice produces \(C\). Otherwise some large \(X\) has \(\norm{u_X}^2>1-\theta\). Then
-averages over subsets of \(X\) are close to \(u_X\), and by the Cauchy--Davenport theorem only a
+\(X\) has a subset of at least half its size on whose large subsets the averages are close to
+\(u_X\), and by the Cauchy--Davenport theorem only a
 small proportion of the translations \(t\) leave \(u_X\) almost unchanged. So there are translates
 \(X+t_i\) whose averages are far apart, and the greedy choice can be made with the \(i\)-th point
 in the \(i\)-th translate.
@@ -152,9 +153,10 @@ problem page~\cite{Bloom42} records the latter bound. We could not open the link
 Fourier uniformity theorem of Ortega and Prendiville~\cite{OrtegaPrendiville}, and wrote that the
 success probability is of order \(\exp(-cM^2)\) for \(N\gg\exp(CM^2)\) ``perhaps''. Barreto then
 pointed out that the uniformity theorem applies to Sidon sets of maximum size and not to all sets
-that are maximal under inclusion, and Tao agreed. On the same day T.~Bloom announced ``an alternative Fourier route which delivers good
-bounds'', borrowing ideas of Kelley and Meka and from work on Chowla's cosine problem, described as
-a sketch. No bound is stated in that post, and we found no write-up, so we cannot compare it with
+that are maximal under inclusion, and Tao agreed. On the same day T.~Bloom wrote that there is
+``an alternative Fourier route which delivers good bounds though I think'', borrowing ideas of
+Kelley and Meka and from work on Chowla's cosine problem, ``just a sketch at the moment''. No bound
+is stated in that post, and we found no write-up, so we cannot compare it with
 Theorem~\ref{thm:main}. In our searches, which ended on 29 December 2026, we found no statement of
 Theorem~\ref{thm:main}, of the threshold in Corollary~\ref{cor:threshold}, or of the rate in
 Corollary~\ref{cor:excess}.
@@ -163,9 +165,12 @@ Corollary~\ref{cor:excess}.
 of Problem~43 is Tao's observation of 5 December 2025~\cite{Thread42}. The negative answer is
 stated as \cite[Corollary~1.2]{Barreto2026}, recorded on the problem page~\cite{Bloom43} and
 formalized in Lean in~\cite{Plby}. The second question of Problem~43, on sets of equal size, was
-answered in the negative by Barreto~\cite{Bloom43,Barreto2026}; we add nothing to it. In the
-direction of upper bounds, a draft of B.~Kim~\cite{Kim2026} states
-\(\lvert A\rvert^2+\lvert B\rvert^2\le N+O(N^{3/4})\) and leaves the order of the excess open. A
+answered in the negative by Barreto in December 2025~\cite{Thread43,Barreto2026}; we add nothing to
+it. In the direction of upper bounds, Erd\H{o}s noted that the left side of the first question is at
+most \((1+o(1))N/2\)~\cite{Bloom43}. The bound
+\(\lvert A\rvert^2+\lvert B\rvert^2\le N+O(N^{3/4})\), which Bloom describes as an immediate
+generalisation of the Erd\H{o}s--Tur\'an bound~\cite{Thread43}, is written out in a draft of
+B.~Kim~\cite{Kim2026}, which leaves the order of the excess open. A
 repository created on 29 December 2026~\cite{PalmEntropy} studies families of \(k\) Sidon sets with
 disjoint differences and lists an effective lower bound for the excess as an open question;
 Corollary~\ref{cor:excess} is such a bound.
@@ -505,8 +510,11 @@ is a check by the same model family and is not independent review in the usual s
 \item AI agents (Claude Opus 5.6) wrote the Lean formalization on 26 December 2026. The Lean kernel
 and nanoda check Theorem~\ref{thm:main}.
 \item This paper was written on 29 December 2026 by an AI agent (Claude Sonnet 5.6) from the
-checked proof and the records of the literature searches. The text of the paper has not had a
-separate referee pass.
+checked proof and the records of the literature searches.
+\item On the same day a further AI agent (Claude Sonnet 5.6) audited the paper: the proofs,
+including those of the two corollaries, the statement of Theorem~\ref{thm:main} against the Lean
+files, and the account of earlier work against its sources. It reported no error in a theorem or a
+proof. This is again a check by the same model family.
 \item No human has reviewed the proofs, and the paper has not been peer reviewed.
 \end{itemize}
 The searches for earlier work covered the problem pages and their threads, arXiv, GitHub, zbMATH
@@ -523,6 +531,9 @@ blocked. Of several repositories only the statements were read.
 
 \bibitem{Bloom43} T.~F. Bloom, \emph{Erd\H{o}s Problem \#43},
 \url{https://www.erdosproblems.com/43}, accessed 29 December 2026.
+
+\bibitem{Thread43} Discussion thread of Erd\H{o}s Problem \#43,
+\url{https://www.erdosproblems.com/forum/thread/43}, accessed 29 December 2026.
 
 \bibitem{Barreto2026} K.~Barreto, \emph{Sidon difference avoidance}, note, 29 April 2026,
 \url{https://drive.google.com/file/d/1xZQzwqvAZ2LK47rxQfHLzQKbKnZAuLzU/view}.

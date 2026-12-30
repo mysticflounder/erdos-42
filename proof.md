@@ -4,6 +4,7 @@ Label: PROVEN (1 referee report, all confirmed: referee/0042-proof1.json).
 
 This is the working text that the referee checked and that the Lean development follows. The
 paper, [`paper/erdos-42.pdf`](paper/erdos-42.pdf), presents the same argument with references.
+Sections 6 and 7 (problem 43 and earlier work) were revised after the referee report.
 
 ## Statement
 
@@ -221,7 +222,7 @@ linked for them (Overleaf) could not be opened. Sections 2-4 above use neither c
 regularity lemma.
 
 In the thread (30 April 2026) Bloom announces a different Fourier route "which delivers good
-bounds", with ideas of Kelley-Meka and from Chowla's cosine problem. No write-up of it was found,
+bounds though I think", with ideas of Kelley-Meka and from Chowla's cosine problem. No write-up of it was found,
 and its bound is not stated there. No statement of a bound as strong as the theorem above was found
 in the searches that ended on 29 December 2026. The README lists the earlier work and what could
 not be read.

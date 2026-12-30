@@ -64,8 +64,8 @@ function.
   calculations correctly". The thread then records that the input used applies to Sidon sets of
   maximum size, not to arbitrary maximal ones.
 - **An announced route:** on 30 April 2026 T. Bloom mentioned "an alternative Fourier route which
-  delivers good bounds", "just a sketch at the moment". No bound is stated there and we found no
-  write-up, so we cannot compare it with the theorem here.
+  delivers good bounds though I think", "just a sketch at the moment". No bound is stated there and
+  we found no write-up, so we cannot compare it with the theorem here.
 
 **[Problem #43](https://www.erdosproblems.com/43).** Its first question asks whether
 `binom(|A|,2) + binom(|B|,2) ≤ binom(f(N),2) + O(1)` for Sidon sets `A, B` with disjoint nonzero
@@ -111,7 +111,7 @@ question of #43.
 | Path | Contents |
 |---|---|
 | [`paper/`](paper/) | the paper, LaTeX source and PDF |
-| [`proof.md`](proof.md) | the working text of the proof that the referee checked and the Lean files follow |
+| [`proof.md`](proof.md) | the working text of the proof that the referee checked and the Lean files follow; Sections 6 and 7 (problem #43, earlier work) were revised after that check |
 | [`Erdos42/Main.lean`](Erdos42/Main.lean) | the Lean formalization |
 | [`comparator/`](comparator/) | statement-only challenge, solution, comparator configuration, axiom audit |
 | [`referee/0042-proof1.json`](referee/0042-proof1.json) | the AI referee report on `proof.md` |
@@ -170,7 +170,11 @@ This work was written by AI.
   sources that referee could not open; the later searches are described above.
 - AI agents (Claude Opus 5.6) wrote the Lean formalization on 26 December 2026.
 - An AI agent (Claude Sonnet 5.6) wrote the paper on 29 December 2026 from the checked proof and
-  the search records. The text of the paper has not had a separate referee pass.
+  the search records.
+- On the same day a further AI agent (Claude Sonnet 5.6) audited the paper: the proofs, including
+  those of the two corollaries, the statement of Theorem 1.1 against the Lean files, and the account
+  of earlier work against its sources. It reported no error in a theorem or a proof. This is again a
+  check by the same model family.
 - No human has reviewed the proofs, and there has been no peer review.
 
 ## How to cite

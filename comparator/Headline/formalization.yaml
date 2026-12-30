@@ -63,11 +63,12 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["claude-opus-5-6 (proof, referee, Lean)", "claude-sonnet-5-6 (paper)"]
+      models: ["claude-opus-5-6 (proof, referee, Lean)", "claude-sonnet-5-6 (paper, paper audit)"]
       framework: "Claude Code"
       tool_setup: >
         AI agents wrote the informal proof and its referee report (2026-12-24), the Lean
-        formalization and the comparator packaging (2026-12-26), and the paper (2026-12-29).
+        formalization and the comparator packaging (2026-12-26), and the paper and an audit of the
+        paper (2026-12-29).
       cost:
         wall_time: "not recorded"
         spend_usd: "not recorded"
@@ -84,6 +85,7 @@ review:
   reviewers: []
   notes: >
     An AI referee agent of the same model checked the informal proof (referee/0042-proof1.json).
+    A further AI agent audited the paper, including the theorem statement against the Lean files.
     No human review.
 
 alignment:

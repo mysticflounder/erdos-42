@@ -75,9 +75,11 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Install Go (for landrun)
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
         with:
           go-version: 'stable'
+          # No go.sum in this repository, so there is nothing to cache.
+          cache: false
 
       - name: Build landrun, comparator, lean4export and nanoda
         run: |
