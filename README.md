@@ -178,6 +178,8 @@ This work was written by AI.
 
 ## How to cite
 
+DOI (all versions): [10.5281/zenodo.25783862](https://doi.org/10.5281/zenodo.25783862).
+
 See [`CITATION.cff`](CITATION.cff). In BibTeX:
 
 ```bibtex
@@ -185,6 +187,7 @@ See [`CITATION.cff`](CITATION.cff). In BibTeX:
   author       = {McKenna, Adam},
   title        = {A quantitative form of {E}rd{\H{o}}s {P}roblem 42: {S}idon sets with disjoint differences},
   year         = {2026},
+  doi          = {10.5281/zenodo.25783862},
   howpublished = {\url{https://github.com/mysticflounder/erdos-42}},
   note         = {Version 1.0.0; paper and Lean formalization}
 }
